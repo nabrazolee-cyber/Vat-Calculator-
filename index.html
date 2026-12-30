@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hamro Lekhapal — Nepal VAT Penalty & Interest Calculator</title>
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="VAT Calculator" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f4c81'/%3E%3Ctext x='50' y='44' font-family='Arial,sans-serif' font-size='26' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EVAT%3C/text%3E%3Ctext x='50' y='72' font-family='Arial,sans-serif' font-size='19' font-weight='bold' fill='%23fbbf24' text-anchor='middle'%3ECALC%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f4c81'/%3E%3Ctext x='50' y='44' font-family='Arial,sans-serif' font-size='26' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3EVAT%3C/text%3E%3Ctext x='50' y='72' font-family='Arial,sans-serif' font-size='19' font-weight='bold' fill='%23fbbf24' text-anchor='middle'%3ECALC%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div>
+        <h1>🇳🇵 Nepal VAT Penalty & Interest</h1>
+        <p>LF (Sec 29) • LP (Sec 19) • IN (Sec 26) • ATR Settlement</p>
+      </div>
+      <span class="brand-badge">Hamro Lekhapal</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Summary Dashboard -->
+    <section class="summary-grid">
+      <div class="summary-card fine-card">
+        <span class="summary-label">Total Fines (LF+LP+IN)</span>
+        <div class="summary-value" id="topTotalFine">NPR 0</div>
+      </div>
+      <div class="summary-card adv-card">
+        <span class="summary-label">Advance Used for RT</span>
+        <div class="summary-value" id="topAdvRT">NPR 0</div>
+      </div>
+      <div class="summary-card net-card">
+        <div>
+          <span class="summary-label">Net Balance Payable to IRD</span>
+          <small>Matches ATR Remaining Balance</small>
+        </div>
+        <div class="summary-value" id="topNetDue">NPR 0</div>
+      </div>
+    </section>
+
+    <!-- Section 1: User Inputs -->
+    <section class="card">
+      <div class="card-header">
+        <h2>1. Return & Advance Inputs</h2>
+        <span class="edit-hint">Editable Fields</span>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="period">Tax Period (BS)</label>
+          <input type="text" id="period" value="2083 M 3" placeholder="e.g. 2083 M 3" />
+        </div>
+        <div class="form-group">
+          <label for="daysOvrd">Manual Delay Days</label>
+          <input type="number" id="daysOvrd" placeholder="Auto from Dates" min="0" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="rt">VAT Payable (RT) NPR</label>
+          <input type="number" id="rt" value="464110" min="0" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="pmPool">Advance Pool (PM) NPR</label>
+          <input type="number" id="pmPool" value="0" min="0" step="any" />
+        </div>
+      </div>
+
+      <!-- BS Date Auto-Converter Helper -->
+      <div class="bs-helper-box">
+        <div class="bs-helper-title">📅 Optional: Bikram Sambat (BS) Date (YYYY-MM-DD)</div>
+        <div class="form-row">
+          <div class="form-group no-margin">
+            <label for="bsDue">Due Date (BS)</label>
+            <input type="text" id="bsDue" placeholder="e.g. 2083-04-25" maxlength="10" />
+          </div>
+          <div class="form-group no-margin">
+            <label for="bsFile">Filing Date (BS)</label>
+            <input type="text" id="bsFile" placeholder="e.g. 2083-09-15" maxlength="10" />
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="dueDate">Due Date (AD)</label>
+          <input type="date" id="dueDate" value="2026-08-10" />
+        </div>
+        <div class="form-group">
+          <label for="fileDate">Filing Date (AD)</label>
+          <input type="date" id="fileDate" value="2026-12-30" />
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-item">
+          <span>Delay Days Applied</span>
+          <strong id="dispDays">0 Days</strong>
+        </div>
+        <div class="metric-divider"></div>
+        <div class="metric-item">
+          <span>Commenced Months</span>
+          <strong id="dispMonths">0 Months</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Statutory Breakdown -->
+    <section class="card">
+      <div class="card-header">
+        <h2>2. Statutory & ATR Breakdown</h2>
+        <span class="currency-tag">Amount (NPR)</span>
+      </div>
+
+      <div class="breakdown-list">
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill">Net Base</span> Unpaid Base for LP & IN</div>
+            <div class="row-desc">Max(0, RT − Advance Pool)</div>
+          </div>
+          <div class="row-amount" id="valNetBase">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill danger">LF</span> Late Filing Fee — Sec 29(1)(chha)</div>
+            <div class="row-desc" id="formulaLF">0.05%/day on RT (min Rs. 1,000)</div>
+          </div>
+          <div class="row-amount text-danger" id="valLF">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill danger">LP</span> Late Payment Fee — Sec 19(2)</div>
+            <div class="row-desc" id="formulaLP">10% p.a. (Daily/365) on Net Base</div>
+          </div>
+          <div class="row-amount text-danger" id="valLP">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill danger">IN</span> Interest on Unpaid VAT — Sec 26</div>
+            <div class="row-desc" id="formulaIN">15% p.a. (Months/12) on Net Base</div>
+          </div>
+          <div class="row-amount text-danger" id="valIN">0</div>
+        </div>
+
+        <div class="breakdown-row highlight-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill dark">Total Fine</span> Total Penalties & Interest</div>
+            <div class="row-desc">LF + LP + IN</div>
+          </div>
+          <div class="row-amount text-danger" id="valTotalFine">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill success">PM → Fine</span> Advance Applied to Fines</div>
+            <div class="row-desc">1st Priority settlement from PM Pool</div>
+          </div>
+          <div class="row-amount text-success" id="valPmFine">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill success">PM → RT</span> Advance Applied to Principal</div>
+            <div class="row-desc">2nd Priority (Remaining PM Pool)</div>
+          </div>
+          <div class="row-amount text-success" id="valPmRT">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill">RT Bal</span> Remaining RT Principal</div>
+            <div class="row-desc">RT − Advance Applied to RT</div>
+          </div>
+          <div class="row-amount" id="valRtBal">0</div>
+        </div>
+
+        <div class="breakdown-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill">Fine Bal</span> Unsettled Fines & Interest</div>
+            <div class="row-desc">Total Fine − Advance Applied to Fines</div>
+          </div>
+          <div class="row-amount" id="valFineBal">0</div>
+        </div>
+
+        <div class="breakdown-row total-due-row">
+          <div class="row-info">
+            <div class="row-title"><span class="code-pill primary">Net Due</span> Total Net Payable to IRD</div>
+            <div class="row-desc">RT Balance + Unsettled Fines</div>
+          </div>
+          <div class="row-amount text-primary" id="valNetDue">0</div>
+        </div>
+      </div>
+
+      <div class="action-buttons">
+        <button type="button" class="btn btn-secondary" id="resetBtn">Clear / Reset</button>
+        <button type="button" class="btn btn-primary" id="copyBtn">📋 Copy WhatsApp Report</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast">Report copied to clipboard!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>
